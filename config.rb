@@ -1,6 +1,7 @@
 require './lib/redcarpet_header_fix'
 
 set :css_dir, 'stylesheets'
+set :sass_assets_paths, [File.expand_path('source/stylesheets', __dir__)]
 
 set :js_dir, 'javascripts'
 
@@ -14,6 +15,7 @@ set :markdown, :fenced_code_blocks => true, :smartypants => true, :disable_inden
 
 # Activate the syntax highlighter
 activate :syntax
+activate :sprockets, supported_output_extensions: ['.js']
 
 # This is needed for Github pages, since they're hosted on a subdomain
 activate :relative_assets

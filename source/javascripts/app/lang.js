@@ -31,7 +31,8 @@ under the License.
     $(".highlight." + language).parent().show();
 
     // scroll to the new location of the position
-    $(window.location.hash).get(0).scrollIntoView(true);
+    var section = document.getElementById(window.location.hash.slice(1));
+    if (section) section.scrollIntoView(true);
   }
 
   // if a button is clicked, add the state to the history
