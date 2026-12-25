@@ -4,24 +4,47 @@
   var content, darkBox, searchResults;
   var highlightOpts = { element: 'span', className: 'search-highlight' };
 
-  var index = new lunr.Index();
+  var index;
 
-  index.ref('id');
-  index.field('title', { boost: 10 });
-  index.field('body');
-  index.pipeline.add(lunr.trimmer, lunr.stopWordFilter);
+  // Used for both the page text and the search box, so that words match
+  var pipeline = new lunr.Pipeline();
+  pipeline.add(lunr.trimmer, lunr.stopWordFilter);
 
   $(populate);
   $(bind);
 
   function populate() {
+    var builder = new lunr.Builder();
+
+    builder.ref('id');
+    builder.field('title', { boost: 10 });
+    builder.field('body');
+    builder.pipeline = pipeline;
+
     $('h1, h2').each(function() {
       var title = $(this);
       var body = title.nextUntil('h1, h2');
-      index.add({
+      builder.add({
         id: title.prop('id'),
         title: title.text(),
         body: body.text()
+      });
+    });
+
+    index = builder.build();
+  }
+
+  // Finds the sections that contain every word, or a word that starts with it
+  function find(text) {
+    var words = pipeline.run(lunr.tokenizer(text)).map(String).filter(Boolean);
+    if (!words.length) return [];
+
+    return index.query(function(query) {
+      words.forEach(function(word) {
+        query.term(word, {
+          presence: lunr.Query.presence.REQUIRED,
+          wildcard: lunr.Query.wildcard.TRAILING
+        });
       });
     });
   }
@@ -42,7 +65,7 @@
     if (event.keyCode === 27) this.value = '';
 
     if (this.value) {
-      var results = index.search(this.value).filter(function(r) {
+      var results = find(this.value).filter(function(r) {
         return r.score > 0.0001;
       });
 
