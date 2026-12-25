@@ -49,6 +49,8 @@ body {
 
   pre {
     padding: 1.3em;
+    white-space: pre-wrap;
+    word-wrap: break-word;
   }
 
   code {
@@ -57,6 +59,8 @@ body {
 
   table {
     border: 1px solid $print-color;
+    border-collapse: collapse;
+    border-spacing: 0;
     tr {
       border-bottom: 1px solid $print-color;
     }
