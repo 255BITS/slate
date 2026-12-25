@@ -37,7 +37,7 @@ Getting Started with Slate
 
 You're going to need:
 
- - **Ruby 3.4 and Node.js (for JavaScript minification)**
+ - **Ruby 4.0 and Node.js (for JavaScript minification)**
  - **Bundler** — If Ruby is already installed, but the `bundle` command doesn't work, just run `gem install bundler` in a terminal.
 
 ### Getting Set Up
