@@ -1,0 +1,46 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Slate search tests</title>
+<!-- Open this file in a browser. No Middleman build is required. -->
+<script src="https://code.jquery.com/jquery-4.1.0.min.js" integrity="sha384-UGSi5euAzE1p4sK41+yKs3vtdPcidmaW6fY2NUITZkjIPyMVUUYB/BV4A5Oa8uu2" crossorigin="anonymous"></script>
+<script src="../source/javascripts/lib/lunr.js"></script>
+<script src="../source/javascripts/lib/jquery.highlight.js"></script>
+<script src="../source/javascripts/app/search.js"></script>
+
+<p id="status">Waiting for scripts to load…</p>
+<input id="input-search">
+<ul class="search-results"></ul>
+<div class="content">
+  <h1 id="list">Get All Kittens</h1>
+  <p>GET /kittens</p>
+  <h3>Query Parameters</h3>
+  <p>include_cats</p>
+  <h2 id="one">GET /kittens/&lt;id&gt;</h2>
+  <p>Retrieve a single kitten.</p>
+  <h3>URL Parameters</h3>
+  <p>ID</p>
+</div>
+
+<script>
+  $(function() {
+    var input = $('#input-search');
+    function check(condition, message) {
+      if (!condition) {
+        $('#status').text('Failed: ' + message);
+        throw new Error(message);
+      }
+    }
+    function search(query) {
+      input.val(query).trigger('keyup');
+      return $('.search-results a');
+    }
+
+    check(search('query par').attr('href') === '#list', 'prefixes across block boundaries');
+    check(search('query single').length === 0, 'all terms must match the same section');
+    check(search('URL parameters').text() === 'GET /kittens/<id>', 'literal parameter in heading');
+    check($('.search-highlight').text() === 'URL Parameters', 'highlighting matched text');
+    input.trigger($.Event('keyup', { keyCode: 27 }));
+    check(!input.val() && !$('.search-results.visible, .search-highlight').length, 'Escape clears search');
+    $('#status').text('Passed');
+  });
+</script>
