@@ -22,12 +22,16 @@
     builder.pipeline = pipeline;
 
     $('h1, h2').each(function() {
+      if (!this.id) return;
       var title = $(this);
-      var body = title.nextUntil('h1, h2');
+      // Keep the last word of a block separate from the next heading or paragraph.
+      var body = title.nextUntil('h1, h2').map(function() {
+        return this.textContent;
+      }).get().join(' ');
       builder.add({
         id: title.prop('id'),
         title: title.text(),
-        body: body.text()
+        body: body
       });
     });
 
@@ -72,12 +76,13 @@
       if (results.length) {
         searchResults.empty();
         $.each(results, function (index, result) {
-          searchResults.append("<li><a href='#" + result.ref + "'>" + $('#'+result.ref).text() + "</a></li>");
+          var title = document.getElementById(result.ref).textContent;
+          var link = $('<a>').attr('href', '#' + result.ref).text(title);
+          searchResults.append($('<li>').append(link));
         });
         highlight.call(this);
       } else {
-        searchResults.html('<li></li>');
-	$('.search-results li').text('No Results Found for "' + this.value + '"');
+        searchResults.empty().append($('<li>').text('No Results Found for "' + this.value + '"'));
       }
     } else {
       unhighlight();
